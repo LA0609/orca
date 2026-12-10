@@ -80,9 +80,12 @@ it('keeps the published tab when the sidebar remounts during creation and it is 
 
   cleanup()
   expect(published()).toBe('ports')
-  mountRouting(CREATION_TABS)
+  const rerender = mountRouting(CREATION_TABS)
   expect(published()).toBe('ports')
 
-  setCreationShown(false)
+  // The cancel must find the tab still published: the strip's own tabs only return with the next render.
+  useAppStore.setState({ activePendingCreationId: null })
+  expect(published()).toBe('ports')
+  rerender(WORKSPACE_TABS)
   expect(published()).toBe('ports')
 })
