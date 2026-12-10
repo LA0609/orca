@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import type { BrowserCookieImportResult } from '../../../../shared/browser/workspaces/browser-workspace-types'
 import { readFirefoxRowPartition } from './browser-cookie-source-partition'
 import { importValidatedCookies } from '../imports/import-validated-cookies'
+import { cookieImportSiteFilter } from '../policy/cookie-import-site-filter'
 import { cookieImportTarget } from '../storage/browser-cookie-session-target'
 import type { CookieImportOptions } from '../imports/cookie-import-contracts'
 import { databaseSameSite, deriveUrl, type ValidatedCookie } from './browser-cookie-validation'
@@ -90,9 +91,14 @@ export async function importCookiesFromFirefox(
       return browserCookieImportFailure('noCookies', { browser: 'Firefox' })
     }
 
+    // Other sites' rows, valid or not, are neither imported nor counted as skipped.
+    const inSites = cookieImportSiteFilter(options.sites)
+    const scopedRows = inSites
+      ? rows.filter((row) => typeof row.host === 'string' && inSites(row.host))
+      : rows
     const now = Math.floor(Date.now() / 1000)
     const validated: ValidatedCookie[] = []
-    for (const row of rows) {
+    for (const row of scopedRows) {
       if (!row.name || !row.host) {
         continue
       }
@@ -122,12 +128,14 @@ export async function importCookiesFromFirefox(
     }
 
     if (validated.length === 0) {
-      return browserCookieImportFailure('noValidCookies', { browser: 'Firefox' })
+      return options.sites
+        ? browserCookieImportFailure('noCookiesForSites', { sites: options.sites.join(', ') })
+        : browserCookieImportFailure('noValidCookies', { browser: 'Firefox' })
     }
 
     return await importValidatedCookies(
       validated,
-      rows.length,
+      scopedRows.length,
       cookieImportTarget(targetPartition),
       options
     )

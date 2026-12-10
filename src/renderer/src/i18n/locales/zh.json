@@ -24163,7 +24163,9 @@
         "serverRepaired": "此服务器在导入期间已重新配对。请重试",
         "macFullDiskAccess": "macOS 拒绝访问 {{browser}} Cookie。请在“系统设置”→“隐私与安全性”→“完全磁盘访问权限”中授予 Orca 权限，然后重启 Orca",
         "sshHostDisconnected": "此页面已不再通过其 SSH 主机连接。请重新连接后重试",
-        "pageChanged": "导入期间此页面已关闭或更改了配置文件。请重试"
+        "pageChanged": "导入期间此页面已关闭或更改了配置文件。请重试",
+        "noCookiesForSites": "未找到 {{sites}} 的 Cookie。",
+        "serverCantImportSites": "请更新此服务器上的 Orca 以导入所选网站。"
       },
       "notice": {
         "failed": "Cookie 导入失败：{{reason}}",

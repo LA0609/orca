@@ -17,7 +17,7 @@ export async function importCookiesFromBrowser(
     return importCookiesFromFirefox(browser, targetPartition, options)
   }
   if (browser.family === 'safari') {
-    return importCookiesFromSafari(browser, targetPartition)
+    return importCookiesFromSafari(browser, targetPartition, options)
   }
   return importChromiumCookies(browser, targetPartition, options)
 }

@@ -146,7 +146,15 @@ export const ProfileImportFromBrowser = lazyZodSchema(() =>
     profileId: requiredString('Missing required --profile'),
     browserFamily: requiredString('Missing required --browser-family'),
     browserProfile: OptionalString,
-    supportsPartitionSkippedCookies: z.literal(true).optional()
+    supportsPartitionSkippedCookies: z.literal(true).optional(),
+    sites: z.array(z.string()).optional()
+  })
+)
+
+/** A separate method so an older host refuses chosen sites instead of importing every site. */
+export const ProfileImportSitesFromBrowser = lazyZodSchema(() =>
+  ProfileImportFromBrowser.extend({
+    sites: z.array(z.string()).min(1, 'Choose at least one site to import.')
   })
 )
 
