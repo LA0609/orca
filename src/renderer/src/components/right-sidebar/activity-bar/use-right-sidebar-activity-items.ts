@@ -24,7 +24,7 @@ import {
 } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import { useShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
-  selectRightSidebarOwnerWorktreeId,
+  selectSidebarOwnerId,
   selectWorktreeCreationSurfaceShown
 } from '@/lib/workspace/creation/worktree-creation-surface'
 import { getActiveChecksStatus } from '../checks-panel/status/active-checks-status'
@@ -60,9 +60,7 @@ export function useRightSidebarActivityItems({
   const checksShortcut = useShortcutLabel('sidebar.checks.toggle')
   const portsShortcut = useShortcutLabel('sidebar.ports.toggle')
   const creatingWorktree = useAppStore(selectWorktreeCreationSurfaceShown)
-  const activeWorktreeId = useAppStore((s) =>
-    rightSidebarOpen ? selectRightSidebarOwnerWorktreeId(s) : null
-  )
+  const activeWorktreeId = useAppStore((s) => (rightSidebarOpen ? selectSidebarOwnerId(s) : null))
   // Hide Git-only tabs for folder workspaces.
   const activeWorktree = useAppStore((s) =>
     activeWorktreeId ? (s.getKnownWorktreeById(activeWorktreeId) ?? null) : null

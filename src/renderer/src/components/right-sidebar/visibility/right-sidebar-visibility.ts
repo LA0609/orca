@@ -39,10 +39,8 @@ export function showsFloatingRightSidebarToggle(layout: {
 
 /** Whether the open sidebar's shown tab can be read: creation publishes none, so only one published before it counts there. */
 export function selectRightSidebarPanelsShown(state: AppState): boolean {
-  return (
-    state.rightSidebarOpen &&
-    !(selectWorktreeCreationSurfaceShown(state) && state.rightSidebarEffectiveTab === null)
-  )
+  const unpublished = selectWorktreeCreationSurfaceShown(state) && !state.rightSidebarEffectiveTab
+  return state.rightSidebarOpen && !unpublished
 }
 
 export function rightSidebarShowsPullRequestData(

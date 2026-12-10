@@ -10,7 +10,7 @@ import {
 } from '@/store/slices/ui/persisted-ui-write-baseline'
 import { makePersistedUI } from '@/store/slices/ui/ui-slice-test-harness'
 import { makeVisiblePendingWorktreeCreation } from '@/lib/workspace/creation/pending-worktree-creation.test-fixture'
-import { selectRightSidebarOwnerWorktreeId } from '@/lib/workspace/creation/worktree-creation-surface'
+import { selectSidebarOwnerId } from '@/lib/workspace/creation/worktree-creation-surface'
 import { useBotPanelMemory } from './use-bot-panel-memory'
 
 const BOT_HOME = 'bot-home'
@@ -122,12 +122,12 @@ describe('useBotPanelMemory', () => {
     expect(useAppStore.getState().rightSidebarOpen).toBe(true)
 
     startCreation()
-    expect(selectRightSidebarOwnerWorktreeId(useAppStore.getState())).toBeNull()
+    expect(selectSidebarOwnerId(useAppStore.getState())).toBeNull()
     expect(useAppStore.getState().rightSidebarOpen).toBe(false)
 
     // Activation hands off in one write (as setActiveWorktree does), so no bot page shows in between.
     act(() => useAppStore.setState({ activeWorktreeId: 'ws', activePendingCreationId: null }))
-    expect(selectRightSidebarOwnerWorktreeId(useAppStore.getState())).toBe('ws')
+    expect(selectSidebarOwnerId(useAppStore.getState())).toBe('ws')
     expect(useAppStore.getState().rightSidebarOpen).toBe(false)
     expect(window.localStorage.getItem('orca.bots.panelClosed')).toBeNull()
     expect(pendingWrite()).toEqual({})
@@ -141,7 +141,7 @@ describe('useBotPanelMemory', () => {
 
     act(() => useAppStore.getState().setActivePendingWorktreeCreation(null))
 
-    expect(selectRightSidebarOwnerWorktreeId(useAppStore.getState())).toBe(BOT_HOME)
+    expect(selectSidebarOwnerId(useAppStore.getState())).toBe(BOT_HOME)
     expect(useAppStore.getState().rightSidebarOpen).toBe(true)
     expect(window.localStorage.getItem('orca.bots.panelClosed')).toBeNull()
     expect(pendingWrite()).toEqual({})

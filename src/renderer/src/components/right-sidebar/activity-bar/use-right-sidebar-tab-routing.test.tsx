@@ -72,3 +72,17 @@ it('publishes nothing when mounted during creation, then the shown tab once it e
   setCreationShown(false)
   expect(published()).toBe('explorer')
 })
+
+it('keeps the published tab when the sidebar remounts during creation and it is cancelled', () => {
+  useAppStore.setState({ rightSidebarTab: 'ports' })
+  mountRouting(WORKSPACE_TABS)
+  setCreationShown(true)
+
+  cleanup()
+  expect(published()).toBe('ports')
+  mountRouting(CREATION_TABS)
+  expect(published()).toBe('ports')
+
+  setCreationShown(false)
+  expect(published()).toBe('ports')
+})

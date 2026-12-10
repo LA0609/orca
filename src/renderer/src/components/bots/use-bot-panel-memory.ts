@@ -3,7 +3,7 @@
 // lives in the store (and is what persists), so a restart or an unmounted sidebar cannot lose it.
 import { useEffect, useRef } from 'react'
 import { useAppStore } from '@/store'
-import { selectRightSidebarOwnerWorktreeId } from '@/lib/workspace/creation/worktree-creation-surface'
+import { selectSidebarOwnerId } from '@/lib/workspace/creation/worktree-creation-surface'
 import { useBotForWorkspace } from './bot-workspace'
 
 import { useResetOtherBotConnectorPage } from './bot-connector-page'
@@ -79,7 +79,7 @@ export function botPanelStep(
 
 export function useBotPanelMemory(): void {
   // Creation is no bot's page: the panel from before bots shows there, and a cancel re-enters the bot's page.
-  const bot = useBotForWorkspace(useAppStore(selectRightSidebarOwnerWorktreeId))
+  const bot = useBotForWorkspace(useAppStore(selectSidebarOwnerId))
   useResetOtherBotConnectorPage(bot)
   const botId = bot?.id ?? null
   const open = useAppStore((s) => s.rightSidebarOpen)

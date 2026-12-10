@@ -77,7 +77,7 @@ export function selectWorktreeCreationSurfaceShown(
 }
 
 /** The workspace whose panels and Bot chrome the right sidebar shows: none during creation, which keeps the prior workspace active until handoff. */
-export function selectRightSidebarOwnerWorktreeId(state: AppState): string | null {
+export function selectSidebarOwnerId(state: AppState): string | null {
   return selectWorktreeCreationSurfaceShown(state) ? null : state.activeWorktreeId
 }
 
