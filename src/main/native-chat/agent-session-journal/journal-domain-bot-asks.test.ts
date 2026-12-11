@@ -13,6 +13,7 @@ import { writeJournalDomainCurrentItem } from './journal-domain-current-item'
 import { runJournalTransaction } from './database/journal-database'
 import { journalSqlReads } from './journal-sql-reads'
 import { readJournalSqlPoint } from './journal-sql-point-read'
+import { applyJournalDomainPromptDelivered } from './journal-domain-prompt-delivered'
 
 const target = { sessionId: 'chat', epoch: 'epoch' }
 const key = (clientMessageId: string) => agentJournalItemKey({ provider: 'orca', clientMessageId })
@@ -56,7 +57,8 @@ const undelivered = (clientMessageId: string): Row => ({
   }
 })
 
-function asksOf(rows: readonly Row[], limit = 20) {
+/** `delivered` names the asks whose replies the agent's transport took, marked as the writer does. */
+function asksOf(rows: readonly Row[], limit = 20, delivered: readonly string[] = []) {
   const db = new Database(':memory:')
   migrateJournalDomainSchema(db)
   db.prepare(`INSERT INTO journal_chat_state(session_id,workspace_id,epoch,last_sequence,highest_fence)
@@ -76,6 +78,14 @@ function asksOf(rows: readonly Row[], limit = 20) {
       })
     }
   })
+  runJournalTransaction(db, () =>
+    applyJournalDomainPromptDelivered(
+      db,
+      target,
+      { delivered: delivered.map(key), options: { fence: 1, turnScope: { kind: 'thread' } } },
+      100
+    )
+  )
   return journalSqlReads({ point: async (request) => readJournalSqlPoint(db, request) }, 'chat')
     .botAsks(limit)
     .then((asks) => asks.map(({ question, state }) => [question, state]))
@@ -125,6 +135,37 @@ describe('bot asks', () => {
     ).toEqual([
       ['Scope?', 'cancelled:dismissed'],
       ['Token?', 'answered']
+    ])
+  })
+
+  it('reads an answer as delivered only once every question of its ask was handed off', async () => {
+    expect(
+      await asksOf(
+        [
+          ask('claude-prompt:s:1', 'Ship it?', resolved),
+          ask('claude-prompt:s:2', 'Rename it?', resolved),
+          ask('codex-prompt:t:call_1:q1', 'Target?', resolved),
+          ask('codex-prompt:t:call_1:q2', 'Notes?', resolved),
+          ask('codex-prompt:t:call_2:q1', 'Region?', resolved),
+          ask('codex-prompt:t:call_2:q2', 'Size?', pending),
+          ask('claude-prompt:s:3', 'Keep the fade?', cancelled('dismissed'))
+        ],
+        20,
+        [
+          'claude-prompt:s:1',
+          'codex-prompt:t:call_1:q1',
+          'codex-prompt:t:call_1:q2',
+          // Neither a held answer nor a cancelled card takes the mark.
+          'codex-prompt:t:call_2:q2',
+          'claude-prompt:s:3'
+        ]
+      )
+    ).toEqual([
+      ['Keep the fade?', 'cancelled:dismissed'],
+      ['Region?', 'pending'],
+      ['Target?', 'answered-delivered'],
+      ['Rename it?', 'answered'],
+      ['Ship it?', 'answered-delivered']
     ])
   })
 
